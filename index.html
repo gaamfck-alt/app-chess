@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Chess</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <h1>App Chess</h1>
+        <p>Tu espacio de ajedrez</p>
+    </header>
+    <main class="main-container">
+        <section class="game-container">
+            <div class="game-info">
+                <h2>Partida V0.1</h2>
+                <div class="controls">
+                    <select id="mode-select" class="control-select" aria-label="Modo de juego">
+                        <option value="ai">Vs Stockfish</option>
+                        <option value="local">2 Jugadores</option>
+                    </select>
+                    <select id="level-select" class="control-select" aria-label="Nivel de IA">
+                        <option value="200">Nivel 200</option>
+                        <option value="400">Nivel 400</option>
+                        <option value="600" selected>Nivel 600</option>
+                        <option value="800">Nivel 800</option>
+                        <option value="1000">Nivel 1000</option>
+                    </select>
+                    <select id="color-select" class="control-select" aria-label="Color del jugador">
+                        <option value="w" selected>Jugar con Blancas</option>
+                        <option value="b">Jugar con Negras</option>
+                    </select>
+                    <select id="time-select" class="control-select" aria-label="Control de tiempo">
+                        <option value="0" selected>Sin tiempo</option>
+                        <option value="60">1 min</option>
+                        <option value="300">5 min</option>
+                        <option value="600">10 min</option>
+                        <option value="1800">30 min</option>
+                        <option value="86400">1 día</option>
+                    </select>
+                    <button id="reset-btn" class="btn-reset" type="button">Nueva partida</button>
+                </div>
+                <p id="game-status">Turno de blancas</p>
+            </div>
+            <div class="clock-bar" id="top-clock-bar">
+                <span id="top-player-label">Negras</span>
+                <span id="top-clock" class="clock-time">∞</span>
+            </div>
+            <div class="board-wrapper">
+                <div id="chessboard" class="chessboard"></div>
+                <div id="promotion-modal" class="promotion-modal hidden">
+                    <p>Elige pieza de promoción:</p>
+                    <div id="promotion-options" class="promotion-options"></div>
+                </div>
+            </div>
+            <div class="clock-bar" id="bottom-clock-bar">
+                <span id="bottom-player-label">Blancas</span>
+                <span id="bottom-clock" class="clock-time">∞</span>
+            </div>
+        </section>
+    </main>
+    <script src="js/chess.min.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
