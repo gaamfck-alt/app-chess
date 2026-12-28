@@ -1,7 +1,8 @@
 const Storage = {
     KEYS: {
         PROFILE: "appchess_profile_v1",
-        ACTIVE_GAME: "appchess_active_game_v1"
+        ACTIVE_GAME: "appchess_active_game_v1",
+        ACADEMY: "appchess_academy_v1"
     },
     getDefaultProfile() {
         return {username: "Jugador", avatar: "", played: 0, wins: 0, losses: 0, draws: 0};
@@ -9,7 +10,10 @@ const Storage = {
     getProfile() {
         try {
             const raw = localStorage.getItem(this.KEYS.PROFILE);
-            return raw ? {...this.getDefaultProfile(), ...JSON.parse(raw)} : this.getDefaultProfile();
+            const parsed = raw ? JSON.parse(raw) : null;
+            return parsed && typeof parsed === "object"
+                ? {...this.getDefaultProfile(), ...parsed}
+                : this.getDefaultProfile();
         } catch (e) {return this.getDefaultProfile();}
     },
     saveProfile(profile) {
@@ -47,5 +51,30 @@ const Storage = {
     },
     clearActiveGame() {
         try {localStorage.removeItem(this.KEYS.ACTIVE_GAME);} catch (e) {}
+    },
+    getAcademyProgress() {
+        try {
+            const raw = localStorage.getItem(this.KEYS.ACADEMY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (!parsed || typeof parsed !== "object") {return {completed: {}, attempts: 0};}
+            return {
+                completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
+                attempts: Number.isFinite(parsed.attempts) ? parsed.attempts : 0
+            };
+        } catch (e) {return {completed: {}, attempts: 0};}
+    },
+    markLessonCompleted(lessonId) {
+        const data = this.getAcademyProgress();
+        data.completed[lessonId] = true;
+        try {localStorage.setItem(this.KEYS.ACADEMY, JSON.stringify(data));} catch (e) {}
+        return data;
+    },
+    recordAcademyAttempt() {
+        const data = this.getAcademyProgress();
+        data.attempts = (data.attempts || 0) + 1;
+        try {localStorage.setItem(this.KEYS.ACADEMY, JSON.stringify(data));} catch (e) {}
+    },
+    resetAcademyProgress() {
+        try {localStorage.removeItem(this.KEYS.ACADEMY);} catch (e) {}
     }
 };

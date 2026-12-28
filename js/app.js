@@ -1,5 +1,11 @@
 const App = {
     el: {
+        navPlay: document.getElementById("nav-play-btn"),
+        navAcademy: document.getElementById("nav-academy-btn"),
+        viewPlay: document.getElementById("view-play"),
+        viewAcademy: document.getElementById("view-academy"),
+        discoveryTip: document.getElementById("discovery-tip"),
+        discoveryBtn: document.getElementById("discovery-open-academy"),
         status: document.getElementById("game-status"),
         mode: document.getElementById("mode-select"),
         level: document.getElementById("level-select"),
@@ -49,6 +55,10 @@ const App = {
     init() {
         Engine.init();
         Board.init((from, to) => this.processMoveAttempt(from, to));
+        Academy.init();
+        this.el.navPlay.addEventListener("click", () => this.switchView("play"));
+        this.el.navAcademy.addEventListener("click", () => this.switchView("academy"));
+        this.el.discoveryBtn.addEventListener("click", () => this.switchView("academy"));
         this.el.mode.addEventListener("change", () => this.resetGame());
         this.el.level.addEventListener("change", () => {this.level = Number(this.el.level.value);this.syncControls();this.persistGame();});
         this.el.color.addEventListener("change", () => this.resetGame());
@@ -58,7 +68,15 @@ const App = {
         this.el.avatarInput.addEventListener("change", (e) => this.handleAvatarUpload(e));
         this.renderProfile();
         if (!this.restoreSavedGame()) {this.resetGame();}
-        console.log("App Chess V0.1.5: Precisión dual activa");
+        console.log("App Chess V0.2: Academia Inicial integrada");
+    },
+    switchView(viewName) {
+        const isPlay = viewName === "play";
+        this.el.viewPlay.classList.toggle("hidden", !isPlay);
+        this.el.viewAcademy.classList.toggle("hidden", isPlay);
+        this.el.navPlay.classList.toggle("active", isPlay);
+        this.el.navAcademy.classList.toggle("active", !isPlay);
+        if (!isPlay) {this.el.discoveryTip.classList.add("hidden");Academy.renderList();}
     },
     handleAvatarUpload(e) {
         const file = e.target.files && e.target.files.item(0);
@@ -71,9 +89,7 @@ const App = {
                 canvas.width = 96;canvas.height = 96;
                 const ctx = canvas.getContext("2d");
                 const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 96, 96);
+                ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 96, 96);
                 Storage.updateAvatar(canvas.toDataURL("image/jpeg", 0.82));
                 this.renderProfile();
             };
@@ -168,126 +184,132 @@ const App = {
         this.el.topBar.classList.toggle("active-clock", active && turn === topC);
         this.el.bottomBar.classList.toggle("active-clock", active && turn === botC);
         this.el.topBar.classList.toggle("low-time", this.baseTimeSec > 0 && (topC === "w" ? this.clocks.w : this.clocks.b) <= 10);
-        this.el.bottomBar.classList.toggle("low-time", this.baseTimeSec > 0 && (botC === "w" ? this.clocks.w : this.clocks.b) <= 10);
-    },
-    renderCapturedAndHistory() {
-        const mat = Game.getCapturedAndMaterial();
-        const flip = Board.flipped;
-        const buildCap = (list, enemy, diff) => list.map(t => Board.pieceSymbols[enemy][t]).join("") + (diff > 0 ? `<span class="material-adv">+${diff}</span>` : "");
-        this.el.topCap.innerHTML = flip ? buildCap(mat.w, "b", mat.diffW) : buildCap(mat.b, "w", mat.diffB);
-        this.el.bottomCap.innerHTML = flip ? buildCap(mat.b, "w", mat.diffB) : buildCap(mat.w, "b", mat.diffW);
-        const hist = Game.getHistory();
-        this.el.moveCount.textContent = `${hist.length} ${hist.length === 1 ? "jugada" : "jugadas"}`;
-        if (!hist.length) {this.el.history.innerHTML = `<div class="empty-history">Sin movimientos aún</div>`;return;}
-        let html = "";
-        for (let i = 0; i < hist.length; i += 2) {
-            const wSan = hist.at(i) ? hist.at(i).san : "";
-            const bSan = hist.at(i + 1) ? hist.at(i + 1).san : "";
-            html += `<div class="move-row"><span class="move-num">${Math.floor(i / 2) + 1}.</span><span class="move-san">${wSan}</span><span class="move-san">${bSan}</span></div>`;
-        }
-        this.el.history.innerHTML = html;
-        this.el.history.scrollTop = this.el.history.scrollHeight;
-    },
-    startClock() {
-        this.stopClock();
-        if (this.baseTimeSec === 0) {return;}
-        this.clockInterval = setInterval(() => {
-            if (Game.isGameOver() || this.timeOutWinner) {this.stopClock();return;}
-            const turn = Game.getTurn();
-            if (turn === "w") {this.clocks.w = Math.max(0, this.clocks.w - 0.1);} else {this.clocks.b = Math.max(0, this.clocks.b - 0.1);}
-            this.renderClocks();
-            if ((turn === "w" ? this.clocks.w : this.clocks.b) <= 0) {this.handleTimeOut(turn);}
-        }, 100);
-    },
-    stopClock() {if (this.clockInterval) {clearInterval(this.clockInterval);this.clockInterval = null;}},
-    handleTimeOut(loser) {
-        this.stopClock();Engine.stop();Board.setLocked(true);this.el.promoModal.classList.add("hidden");
-        this.timeOutWinner = loser === "w" ? "negras" : "blancas";
-        this.el.status.textContent = `Tiempo agotado. Ganan ${this.timeOutWinner}`;
-        this.renderClocks();
-        this.finalizeGameResult(loser === "w" ? "b" : "w");
-    },
-    finalizeGameResult(winner) {
-        if (this.resultRecorded) {return;}
-        this.resultRecorded = true;Storage.clearActiveGame();
-        if (this.mode !== "ai") {return;}
-        Storage.recordResult(!winner ? "draw" : (winner === this.playerColor ? "win" : "loss"));
-        this.renderProfile();
-    },
-    checkGameEnd() {
-        if (!Game.isGameOver()) {return false;}
-        this.stopClock();
-        this.finalizeGameResult(Game.chess.in_checkmate() ? (Game.getTurn() === "w" ? "b" : "w") : null);
-        return true;
-    },
-    persistGame() {
-        if (Game.isGameOver() || this.timeOutWinner) {Storage.clearActiveGame();return;}
-        Storage.saveActiveGame({pgn: Game.getPgn(), mode: this.mode, level: this.level, playerColor: this.playerColor, baseTimeSec: this.baseTimeSec, clocks: this.clocks, prevEvalWhiteCp: this.prevEvalWhiteCp, accScores: this.accScores});
-    },
-    restoreSavedGame() {
-        const s = Storage.getActiveGame();
-        if (!s || !s.pgn || !Game.loadPgn(s.pgn)) {return false;}
-        this.el.mode.value = s.mode || "ai";
-        this.el.level.value = String(s.level || 600);
-        this.el.color.value = s.playerColor || "w";
-        this.el.time.value = String(s.baseTimeSec || 0);
-        this.prevEvalWhiteCp = s.prevEvalWhiteCp ?? 20;
-        this.accScores = s.accScores || {w: new Array(), b: new Array()};
-        this.syncControls();
-        this.clocks = s.clocks || {w: this.baseTimeSec, b: this.baseTimeSec};
-        Board.render();this.renderClocks();this.renderCapturedAndHistory();this.renderPrecisionUI();this.updateStatus();this.startClock();this.checkAiTurn();
-        return true;
-    },
-    processMoveAttempt(from, to) {
-        if (this.timeOutWinner || (this.mode === "ai" && Game.getTurn() !== this.playerColor)) {return;}
-        if (Game.isPromotionMove(from, to)) {this.showPromotionModal(from, to);return;}
-        this.executeMove(from, to, "q");
-    },
-    executeMove(from, to, promo) {
-        const mover = Game.getTurn();
-        if (!Game.makeMove(from, to, promo)) {return;}
-        Board.render();this.renderClocks();this.renderCapturedAndHistory();this.updateStatus();
-        if (this.checkGameEnd()) {return;}
-        this.persistGame();
-        if (this.mode === "ai") {
-            Board.setLocked(true);
-            this.el.status.textContent = `Stockfish (${this.level}) pensando...`;
-            this.updateEvalAfterMove(mover, () => this.checkAiTurn());
-        } else {this.updateEvalAfterMove(mover);}
-    },
-    checkAiTurn() {
-        if (this.mode !== "ai" || Game.isGameOver() || this.timeOutWinner) {return;}
-        if (Game.getTurn() === this.playerColor) {Board.setLocked(false);return;}
-        Board.setLocked(true);
-        this.el.status.textContent = `Stockfish (${this.level}) pensando...`;
-        const aiColor = Game.getTurn();
-        const rem = this.baseTimeSec > 0 ? (aiColor === "w" ? this.clocks.w : this.clocks.b) : 0;
-        Engine.requestMove(Game.chess.fen(), this.level, rem, (m) => {
-            if (this.timeOutWinner) {return;}
-            Game.makeMove(m.slice(0, 2), m.slice(2, 4), m.length > 4 ? m.charAt(4) : "q");
-            Board.setLocked(false);Board.render();this.renderClocks();this.renderCapturedAndHistory();this.updateStatus();
-            if (!this.checkGameEnd()) {this.updateEvalAfterMove(aiColor);}
-        });
-    },
-    showPromotionModal(from, to) {
-        this.pendingPromotion = {from, to};
-        const turn = Game.getTurn();
-        this.el.promoOptions.innerHTML = "";
-        new Array("q", "r", "b", "n").forEach(t => {
-            const btn = document.createElement("button");
-            btn.type = "button";btn.className = "promo-btn";btn.textContent = Board.pieceSymbols[turn][t];
-            btn.addEventListener("click", () => {const p = this.pendingPromotion;this.pendingPromotion = null;this.el.promoModal.classList.add("hidden");if (p) {this.executeMove(p.from, p.to, t);}});
-            this.el.promoOptions.appendChild(btn);
-        });
-        this.el.promoModal.classList.remove("hidden");
-    },
-    updateStatus() {if (!this.timeOutWinner) {this.el.status.textContent = Game.getStatusText();}},
-    resetGame() {
-        this.stopClock();Engine.stop();Game.reset();Storage.clearActiveGame();
-        this.timeOutWinner = null;this.resultRecorded = false;this.prevEvalWhiteCp = 20;this.accScores = {w: new Array(), b: new Array()};
-        Board.clearSelection();Board.setLocked(false);this.el.promoModal.classList.add("hidden");this.pendingPromotion = null;
-        this.syncControls();this.clocks = {w: this.baseTimeSec, b: this.baseTimeSec};
-        Board.render();this.renderClocks();this.renderCapturedAndHistory();this.renderPrecisionUI();this.updateStatus();this.startClock();this.checkAiTurn();
-    }
+this.el.bottomBar.classList.toggle("low-time", this.baseTimeSec > 0 && (botC === "w" ? this.clocks.w : this.clocks.b) <= 10);
+},
+renderCapturedAndHistory() {
+const mat = Game.getCapturedAndMaterial();
+const flip = Board.flipped;
+const buildCap = (list, enemy, diff) => list.map(t => Board.pieceSymbols[enemy][t]).join("") + (diff > 0 ? `<span class="material-adv">+${diff}</span>` : "");
+this.el.topCap.innerHTML = flip ? buildCap(mat.w, "b", mat.diffW) : buildCap(mat.b, "w", mat.diffB);
+this.el.bottomCap.innerHTML = flip ? buildCap(mat.b, "w", mat.diffB) : buildCap(mat.w, "b", mat.diffW);
+const hist = Game.getHistory();
+this.el.moveCount.textContent = `${hist.length} ${hist.length === 1 ? "jugada" : "jugadas"}`;
+if (!hist.length) {this.el.history.innerHTML = `<div class="empty-history">Sin movimientos aún</div>`;return;}
+let html = "";
+for (let i = 0; i < hist.length; i += 2) {
+const wSan = hist.at(i) ? hist.at(i).san : "";
+const bSan = hist.at(i + 1) ? hist.at(i + 1).san : "";
+html += `<div class="move-row"><span class="move-num">${Math.floor(i / 2) + 1}.</span><span class="move-san">${wSan}</span><span class="move-san">${bSan}</span></div>`;
+}
+this.el.history.innerHTML = html;
+this.el.history.scrollTop = this.el.history.scrollHeight;
+},
+startClock() {
+this.stopClock();
+if (this.baseTimeSec === 0) {return;}
+this.clockInterval = setInterval(() => {
+if (Game.isGameOver() || this.timeOutWinner) {this.stopClock();return;}
+const turn = Game.getTurn();
+if (turn === "w") {this.clocks.w = Math.max(0, this.clocks.w - 0.1);} else {this.clocks.b = Math.max(0, this.clocks.b - 0.1);}
+this.renderClocks();
+if ((turn === "w" ? this.clocks.w : this.clocks.b) <= 0) {this.handleTimeOut(turn);}
+}, 100);
+},
+stopClock() {if (this.clockInterval) {clearInterval(this.clockInterval);this.clockInterval = null;}},
+handleTimeOut(loser) {
+this.stopClock();Engine.stop();Board.setLocked(true);this.el.promoModal.classList.add("hidden");
+this.timeOutWinner = loser === "w" ? "negras" : "blancas";
+this.el.status.textContent = `Tiempo agotado. Ganan ${this.timeOutWinner}`;
+this.renderClocks();
+this.finalizeGameResult(loser === "w" ? "b" : "w");
+},
+finalizeGameResult(winner) {
+if (this.resultRecorded) {return;}
+this.resultRecorded = true;Storage.clearActiveGame();
+if (this.mode !== "ai") {return;}
+const p = Storage.recordResult(!winner ? "draw" : (winner === this.playerColor ? "win" : "loss"));
+this.renderProfile();
+const acad = Storage.getAcademyProgress();
+const done = Object.keys(acad.completed || {}).length;
+if (p.played >= 1 && done < Academy.lessons.length) {
+this.el.discoveryTip.classList.remove("hidden");
+}
+},
+checkGameEnd() {
+if (!Game.isGameOver()) {return false;}
+this.stopClock();
+this.finalizeGameResult(Game.chess.in_checkmate() ? (Game.getTurn() === "w" ? "b" : "w") : null);
+return true;
+},
+persistGame() {
+if (Game.isGameOver() || this.timeOutWinner) {Storage.clearActiveGame();return;}
+Storage.saveActiveGame({pgn: Game.getPgn(), mode: this.mode, level: this.level, playerColor: this.playerColor, baseTimeSec: this.baseTimeSec, clocks: this.clocks, prevEvalWhiteCp: this.prevEvalWhiteCp, accScores: this.accScores});
+},
+restoreSavedGame() {
+const s = Storage.getActiveGame();
+if (!s || !s.pgn || !Game.loadPgn(s.pgn)) {return false;}
+this.el.mode.value = s.mode || "ai";
+this.el.level.value = String(s.level || 600);
+this.el.color.value = s.playerColor || "w";
+this.el.time.value = String(s.baseTimeSec || 0);
+this.prevEvalWhiteCp = s.prevEvalWhiteCp ?? 20;
+this.accScores = s.accScores || {w: new Array(), b: new Array()};
+this.syncControls();
+this.clocks = s.clocks || {w: this.baseTimeSec, b: this.baseTimeSec};
+Board.render();this.renderClocks();this.renderCapturedAndHistory();this.renderPrecisionUI();this.updateStatus();this.startClock();this.checkAiTurn();
+return true;
+},
+processMoveAttempt(from, to) {
+if (this.timeOutWinner || (this.mode === "ai" && Game.getTurn() !== this.playerColor)) {return;}
+if (Game.isPromotionMove(from, to)) {this.showPromotionModal(from, to);return;}
+this.executeMove(from, to, "q");
+},
+executeMove(from, to, promo) {
+const mover = Game.getTurn();
+if (!Game.makeMove(from, to, promo)) {return;}
+Board.render();this.renderClocks();this.renderCapturedAndHistory();this.updateStatus();
+if (this.checkGameEnd()) {return;}
+this.persistGame();
+if (this.mode === "ai") {
+Board.setLocked(true);
+this.el.status.textContent = `Stockfish (${this.level}) pensando...`;
+this.updateEvalAfterMove(mover, () => this.checkAiTurn());
+} else {this.updateEvalAfterMove(mover);}
+},
+checkAiTurn() {
+if (this.mode !== "ai" || Game.isGameOver() || this.timeOutWinner) {return;}
+if (Game.getTurn() === this.playerColor) {Board.setLocked(false);return;}
+Board.setLocked(true);
+this.el.status.textContent = `Stockfish (${this.level}) pensando...`;
+const aiColor = Game.getTurn();
+const rem = this.baseTimeSec > 0 ? (aiColor === "w" ? this.clocks.w : this.clocks.b) : 0;
+Engine.requestMove(Game.chess.fen(), this.level, rem, (m) => {
+if (this.timeOutWinner) {return;}
+Game.makeMove(m.slice(0, 2), m.slice(2, 4), m.length > 4 ? m.charAt(4) : "q");
+Board.setLocked(false);Board.render();this.renderClocks();this.renderCapturedAndHistory();this.updateStatus();
+if (!this.checkGameEnd()) {this.updateEvalAfterMove(aiColor);}
+});
+},
+showPromotionModal(from, to) {
+this.pendingPromotion = {from, to};
+const turn = Game.getTurn();
+this.el.promoOptions.innerHTML = "";
+new Array("q", "r", "b", "n").forEach(t => {
+const btn = document.createElement("button");
+btn.type = "button";btn.className = "promo-btn";btn.textContent = Board.pieceSymbols[turn][t];
+btn.addEventListener("click", () => {const p = this.pendingPromotion;this.pendingPromotion = null;this.el.promoModal.classList.add("hidden");if (p) {this.executeMove(p.from, p.to, t);}});
+this.el.promoOptions.appendChild(btn);
+});
+this.el.promoModal.classList.remove("hidden");
+},
+updateStatus() {if (!this.timeOutWinner) {this.el.status.textContent = Game.getStatusText();}},
+resetGame() {
+this.stopClock();Engine.stop();Game.reset();Storage.clearActiveGame();
+this.timeOutWinner = null;this.resultRecorded = false;this.prevEvalWhiteCp = 20;this.accScores = {w: new Array(), b: new Array()};
+this.el.discoveryTip.classList.add("hidden");
+Board.clearSelection();Board.setLocked(false);this.el.promoModal.classList.add("hidden");this.pendingPromotion = null;
+this.syncControls();this.clocks = {w: this.baseTimeSec, b: this.baseTimeSec};
+Board.render();this.renderClocks();this.renderCapturedAndHistory();this.renderPrecisionUI();this.updateStatus();this.startClock();this.checkAiTurn();
+}
 };
 App.init();
