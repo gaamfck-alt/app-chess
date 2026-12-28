@@ -8,13 +8,12 @@
 </head>
 <body>
     <header class="header">
-        <h1>App Chess</h1>
+        <h1>App Chess <span class="version-badge">V0.1.5</span></h1>
         <p>Tu espacio de ajedrez</p>
     </header>
     <main class="main-container">
-        <section class="game-container">
-            <div class="game-info">
-                <h2>Partida V0.1</h2>
+        <div class="workspace">
+            <section class="game-container">
                 <div class="controls">
                     <select id="mode-select" class="control-select" aria-label="Modo de juego">
                         <option value="ai">Vs Stockfish</option>
@@ -28,8 +27,8 @@
                         <option value="1000">Nivel 1000</option>
                     </select>
                     <select id="color-select" class="control-select" aria-label="Color del jugador">
-                        <option value="w" selected>Jugar con Blancas</option>
-                        <option value="b">Jugar con Negras</option>
+                        <option value="w" selected>Blancas</option>
+                        <option value="b">Negras</option>
                     </select>
                     <select id="time-select" class="control-select" aria-label="Control de tiempo">
                         <option value="0" selected>Sin tiempo</option>
@@ -41,26 +40,78 @@
                     </select>
                     <button id="reset-btn" class="btn-reset" type="button">Nueva partida</button>
                 </div>
-                <p id="game-status">Turno de blancas</p>
-            </div>
-            <div class="clock-bar" id="top-clock-bar">
-                <span id="top-player-label">Negras</span>
-                <span id="top-clock" class="clock-time">∞</span>
-            </div>
-            <div class="board-wrapper">
-                <div id="chessboard" class="chessboard"></div>
-                <div id="promotion-modal" class="promotion-modal hidden">
-                    <p>Elige pieza de promoción:</p>
-                    <div id="promotion-options" class="promotion-options"></div>
+                <p id="game-status" class="status-banner">Turno de blancas</p>
+                <div class="player-bar" id="top-clock-bar">
+                    <div class="player-id">
+                        <div id="top-avatar-box" class="mini-avatar">♟</div>
+                        <div class="player-meta">
+                            <span id="top-player-label" class="player-name">Negras</span>
+                            <span id="top-captured" class="captured-row"></span>
+                        </div>
+                    </div>
+                    <span id="top-clock" class="clock-time">∞</span>
                 </div>
-            </div>
-            <div class="clock-bar" id="bottom-clock-bar">
-                <span id="bottom-player-label">Blancas</span>
-                <span id="bottom-clock" class="clock-time">∞</span>
-            </div>
-        </section>
+                <div class="board-stage">
+                    <div class="board-wrapper">
+                        <div id="chessboard" class="chessboard"></div>
+                        <div id="promotion-modal" class="promotion-modal hidden">
+                            <p>Elige pieza de promoción:</p>
+                            <div id="promotion-options" class="promotion-options"></div>
+                        </div>
+                    </div>
+                    <div class="eval-column" title="Evaluación y precisión en vivo">
+                        <span id="eval-top-acc" class="acc-tag">--%</span>
+                        <div class="eval-bar-track">
+                            <div id="eval-bar-fill" class="eval-bar-fill" style="height: 50%;"></div>
+                            <span id="eval-score-label" class="eval-score">0.0</span>
+                        </div>
+                        <span id="eval-bottom-acc" class="acc-tag">--%</span>
+                    </div>
+                </div>
+                <div class="player-bar" id="bottom-clock-bar">
+                    <div class="player-id">
+                        <div id="bottom-avatar-box" class="mini-avatar">♙</div>
+                        <div class="player-meta">
+                            <span id="bottom-player-label" class="player-name">Blancas</span>
+                            <span id="bottom-captured" class="captured-row"></span>
+                        </div>
+                    </div>
+                    <span id="bottom-clock" class="clock-time">∞</span>
+                </div>
+            </section>
+            <aside class="side-panel">
+                <div class="panel-card">
+                    <h3>Perfil local</h3>
+                    <div class="profile-header-row">
+                        <label class="avatar-box" for="avatar-input" title="Cambiar foto de perfil">
+                            <img id="profile-avatar-img" class="hidden" alt="Avatar">
+                            <span id="profile-avatar-placeholder">+ Foto</span>
+                        </label>
+                        <input id="avatar-input" type="file" accept="image/*" class="hidden">
+                        <div class="profile-edit">
+                            <input id="username-input" type="text" maxlength="20" placeholder="Tu nombre">
+                            <button id="save-name-btn" class="btn-small" type="button">Guardar</button>
+                        </div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box"><span id="stat-played">0</span><small>Partidas</small></div>
+                        <div class="stat-box"><span id="stat-wins">0</span><small>Victorias</small></div>
+                        <div class="stat-box"><span id="stat-losses">0</span><small>Derrotas</small></div>
+                        <div class="stat-box"><span id="stat-draws">0</span><small>Tablas</small></div>
+                    </div>
+                </div>
+                <div class="panel-card history-card">
+                    <div class="card-header">
+                        <h3>Movimientos</h3>
+                        <span id="move-count" class="move-count">0 jugadas</span>
+                    </div>
+                    <div id="move-history" class="move-history"></div>
+                </div>
+            </aside>
+        </div>
     </main>
     <script src="js/chess.min.js"></script>
+    <script src="js/storage.js"></script>
     <script src="js/game.js"></script>
     <script src="js/board.js"></script>
     <script src="js/engine.js"></script>

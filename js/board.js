@@ -17,9 +17,7 @@ const Board = {
         this.flipped = isFlipped;
         this.render();
     },
-    setLocked(isLocked) {
-        this.locked = isLocked;
-    },
+    setLocked(isLocked) {this.locked = isLocked;},
     clearSelection() {
         this.selectedSquare = null;
         this.legalMoves = [];
@@ -51,21 +49,41 @@ const Board = {
         this.element.innerHTML = "";
         const boardState = Game.getBoard();
         const checkSquare = Game.getKingInCheckSquare();
+        const lastMove = Game.getLastMove();
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
                 const row = this.flipped ? 7 - r : r;
                 const col = this.flipped ? 7 - c : c;
+                const isLight = (row + col) % 2 === 0;
                 const squareName = this.coordsToSquare(row, col);
                 const squareEl = document.createElement("div");
-                squareEl.classList.add("square", (row + col) % 2 === 0 ? "light" : "dark");
+                squareEl.classList.add("square", isLight ? "light" : "dark");
+                if (lastMove && (squareName === lastMove.from || squareName === lastMove.to)) {
+                    squareEl.classList.add(isLight ? "last-move-light" : "last-move-dark");
+                }
                 if (squareName === this.selectedSquare) {squareEl.classList.add("selected");}
                 if (squareName === checkSquare) {squareEl.classList.add("in-check");}
                 const legalMove = this.legalMoves.find(m => m.to === squareName);
                 if (legalMove) {squareEl.classList.add(legalMove.captured || legalMove.flags.includes("e") ? "legal-capture" : "legal-move");}
+                if (c === 0) {
+                    const rankSpan = document.createElement("span");
+                    rankSpan.className = "coord-rank";
+                    rankSpan.textContent = 8 - row;
+                    squareEl.appendChild(rankSpan);
+                }
+                if (r === 7) {
+                    const fileSpan = document.createElement("span");
+                    fileSpan.className = "coord-file";
+                    fileSpan.textContent = "abcdefgh"[col];
+                    squareEl.appendChild(fileSpan);
+                }
                 const cell = boardState[row][col];
                 if (cell) {
-                    squareEl.textContent = this.pieceSymbols[cell.color][cell.type];
-                    squareEl.classList.add(cell.color === "b" ? "black-piece" : "white-piece");
+                    const pieceSpan = document.createElement("span");
+                    pieceSpan.className = `piece-glyph ${cell.color === "b" ? "black-piece" : "white-piece"}`;
+                    if (lastMove && squareName === lastMove.to) {pieceSpan.classList.add("just-moved");}
+                    pieceSpan.textContent = this.pieceSymbols[cell.color][cell.type];
+                    squareEl.appendChild(pieceSpan);
                 }
                 squareEl.addEventListener("click", () => this.handleSquareClick(squareName));
                 this.element.appendChild(squareEl);
