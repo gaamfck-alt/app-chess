@@ -10,7 +10,7 @@
     <header class="header">
         <div class="header-inner">
             <div class="brand">
-                <h1>App Chess <span class="version-badge">V0.2</span></h1>
+                <h1>App Chess <span class="version-badge">V0.2.2.5</span></h1>
                 <p>Entras por una partida, te quedas por todo lo que descubres</p>
             </div>
             <nav class="top-nav" aria-label="Navegación principal">
@@ -51,7 +51,7 @@
                 </div>
                 <p id="game-status" class="status-banner">Turno de blancas</p>
                 <div id="discovery-tip" class="discovery-tip hidden">
-                    <span>¿Quieres practicar mate, clavadas y ataques dobles?</span>
+                    <span>¿Quieres practicar mate, clavadas, desviación y sobrecarga?</span>
                     <button id="discovery-open-academy" class="btn-link" type="button">Explorar Academia →</button>
                 </div>
                 <div class="player-bar" id="top-clock-bar">
@@ -129,7 +129,13 @@
             <aside class="academy-sidebar panel-card">
                 <div class="card-header">
                     <h3>Academia Inicial</h3>
-                    <span id="academy-progress-text" class="move-count">0 / 12</span>
+                    <span id="academy-progress-text" class="move-count">0 / 15</span>
+                </div>
+                <div id="academy-filters" class="academy-filters">
+                    <button class="filter-chip active" data-cat="Todas" type="button">Todas</button>
+                    <button class="filter-chip" data-cat="Fundamentos" type="button">Fundamentos</button>
+                    <button class="filter-chip" data-cat="Principios" type="button">Principios</button>
+                    <button class="filter-chip" data-cat="Tácticas" type="button">Tácticas</button>
                 </div>
                 <div id="academy-lesson-list" class="academy-list"></div>
                 <button id="academy-reset-progress" class="btn-small full-btn" type="button">Reiniciar progreso</button>
@@ -144,7 +150,7 @@
                 <div class="academy-board-box">
                     <div id="academy-board" class="chessboard"></div>
                 </div>
-                <div id="academy-feedback" class="academy-feedback neutral">Selecciona la pieza y realiza tu jugada.</div>
+                <div id="academy-feedback" class="academy-feedback neutral">Arrastra o haz clic en la pieza para jugar.</div>
                 <div class="academy-actions">
                     <button id="academy-hint-btn" class="btn-reset" type="button">Pista</button>
                     <button id="academy-retry-btn" class="btn-reset" type="button">Reintentar</button>

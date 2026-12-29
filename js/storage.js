@@ -10,10 +10,7 @@ const Storage = {
     getProfile() {
         try {
             const raw = localStorage.getItem(this.KEYS.PROFILE);
-            const parsed = raw ? JSON.parse(raw) : null;
-            return parsed && typeof parsed === "object"
-                ? {...this.getDefaultProfile(), ...parsed}
-                : this.getDefaultProfile();
+            return raw ? {...this.getDefaultProfile(), ...JSON.parse(raw)} : this.getDefaultProfile();
         } catch (e) {return this.getDefaultProfile();}
     },
     saveProfile(profile) {
@@ -55,12 +52,7 @@ const Storage = {
     getAcademyProgress() {
         try {
             const raw = localStorage.getItem(this.KEYS.ACADEMY);
-            const parsed = raw ? JSON.parse(raw) : null;
-            if (!parsed || typeof parsed !== "object") {return {completed: {}, attempts: 0};}
-            return {
-                completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
-                attempts: Number.isFinite(parsed.attempts) ? parsed.attempts : 0
-            };
+            return raw ? JSON.parse(raw) : {completed: {}, attempts: 0};
         } catch (e) {return {completed: {}, attempts: 0};}
     },
     markLessonCompleted(lessonId) {

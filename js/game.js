@@ -9,20 +9,20 @@ const Game = {
     getHistory() {return this.chess.history({verbose: true});},
     getLastMove() {
         const hist = this.getHistory();
-        return hist.length ? hist[hist.length - 1] : null;
+        return hist.length ? hist.at(-1) : null;
     },
     getLegalMoves(square) {return this.chess.moves({square: square, verbose: true});},
     isPromotionMove(from, to) {
         const piece = this.chess.get(from);
         if (!piece || piece.type !== "p") {return false;}
-        return (piece.color === "w" && to[1] === "8") || (piece.color === "b" && to[1] === "1");
+        return (piece.color === "w" && to.charAt(1) === "8") || (piece.color === "b" && to.charAt(1) === "1");
     },
     makeMove(from, to, promotion = "q") {return this.chess.move({from: from, to: to, promotion: promotion});},
     isGameOver() {return this.chess.game_over();},
     inCheck() {return this.chess.in_check();},
     getCapturedAndMaterial() {
-        const capturedByWhite = [];
-        const capturedByBlack = [];
+        const capturedByWhite = new Array();
+        const capturedByBlack = new Array();
         let whiteScore = 0;
         let blackScore = 0;
         const board = this.getBoard();
@@ -30,7 +30,7 @@ const Game = {
         const currentCounts = {w: {p: 0, n: 0, b: 0, r: 0, q: 0}, b: {p: 0, n: 0, b: 0, r: 0, q: 0}};
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                const cell = board[r][c];
+                const cell = board.at(r).at(c);
                 if (cell && cell.type !== "k") {
                     currentCounts[cell.color][cell.type] += 1;
                     if (cell.color === "w") {whiteScore += this.pieceValues[cell.type];}
@@ -38,18 +38,13 @@ const Game = {
                 }
             }
         }
-        ["q", "r", "b", "n", "p"].forEach(t => {
+        new Array("q", "r", "b", "n", "p").forEach(t => {
             const lostBlack = Math.max(0, initialCounts[t] - currentCounts.b[t]);
             const lostWhite = Math.max(0, initialCounts[t] - currentCounts.w[t]);
             for (let i = 0; i < lostBlack; i++) {capturedByWhite.push(t);}
             for (let i = 0; i < lostWhite; i++) {capturedByBlack.push(t);}
         });
-        return {
-            w: capturedByWhite,
-            b: capturedByBlack,
-            diffW: whiteScore - blackScore,
-            diffB: blackScore - whiteScore
-        };
+        return {w: capturedByWhite, b: capturedByBlack, diffW: whiteScore - blackScore, diffB: blackScore - whiteScore};
     },
     getKingInCheckSquare() {
         if (!this.inCheck()) {return null;}
@@ -57,8 +52,10 @@ const Game = {
         const board = this.getBoard();
         for (let r = 0; r < 8; r++) {
             for (let c = 0; c < 8; c++) {
-                const cell = board[r][c];
-                if (cell && cell.type === "k" && cell.color === turn) {return cell.square;}
+                const cell = board.at(r).at(c);
+                if (cell && cell.type === "k" && cell.color === turn) {
+                    return "abcdefgh".charAt(c) + (8 - r);
+                }
             }
         }
         return null;
