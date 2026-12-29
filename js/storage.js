@@ -2,7 +2,8 @@ const Storage = {
     KEYS: {
         PROFILE: "appchess_profile_v1",
         ACTIVE_GAME: "appchess_active_game_v1",
-        ACADEMY: "appchess_academy_v1"
+        ACADEMY: "appchess_academy_v1",
+        TRAINING: "appchess_training_v1"
     },
     getDefaultProfile() {
         return {username: "Jugador", avatar: "", played: 0, wins: 0, losses: 0, draws: 0};
@@ -68,5 +69,20 @@ const Storage = {
     },
     resetAcademyProgress() {
         try {localStorage.removeItem(this.KEYS.ACADEMY);} catch (e) {}
+    },
+    getDefaultTraining() {
+        return {streak: 0, bestStreak: 0, solved: {}, attempts: 0, hits: 0, byTopic: {}, retryQueue: new Array(), recentIds: new Array()};
+    },
+    getTrainingProgress() {
+        try {
+            const raw = localStorage.getItem(this.KEYS.TRAINING);
+            return raw ? {...this.getDefaultTraining(), ...JSON.parse(raw)} : this.getDefaultTraining();
+        } catch (e) {return this.getDefaultTraining();}
+    },
+    saveTrainingProgress(data) {
+        try {localStorage.setItem(this.KEYS.TRAINING, JSON.stringify(data));} catch (e) {}
+    },
+    resetTrainingProgress() {
+        try {localStorage.removeItem(this.KEYS.TRAINING);} catch (e) {}
     }
 };

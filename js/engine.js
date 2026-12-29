@@ -18,12 +18,7 @@ const Engine = {
         try {
             this.worker = new Worker("js/stockfish.js");
             this.worker.onmessage = (e) => this.handleMessage(e.data);
-            this.worker.onerror = (err) => {
-                console.error("Error en Worker Stockfish:", err);
-                this.isReady = false;
-                this.isThinking = false;
-                this.mode = "idle";
-            };
+            this.worker.onerror = (err) => console.error("Error en Worker Stockfish:", err);
             this.send("uci");
         } catch (err) {console.error("No se pudo iniciar Stockfish:", err);}
     },
@@ -81,8 +76,7 @@ const Engine = {
         this.send(`go depth ${cfg.depth} movetime ${cfg.moveTime}`);
     },
     evaluatePosition(fen, turnColor, callback) {
-        if (!this.worker || !this.isReady) {callback(0);return;}
-        if (this.isThinking) {callback(0);return;}
+        if (!this.worker || !this.isReady || this.isThinking) {return;}
         this.mode = "eval";
         this.lastScoreCp = 0;
         this.onEvalCallback = (rawCp) => {

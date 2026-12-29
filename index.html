@@ -10,12 +10,13 @@
     <header class="header">
         <div class="header-inner">
             <div class="brand">
-                <h1>App Chess <span class="version-badge">V0.2.2.5</span></h1>
+                <h1>App Chess <span class="version-badge">V0.2.5</span></h1>
                 <p>Entras por una partida, te quedas por todo lo que descubres</p>
             </div>
             <nav class="top-nav" aria-label="Navegación principal">
                 <button id="nav-play-btn" class="nav-btn active" type="button">Jugar</button>
                 <button id="nav-academy-btn" class="nav-btn" type="button">Aprender · Academia</button>
+                <button id="nav-training-btn" class="nav-btn" type="button">Aprender · Entrenamiento</button>
             </nav>
         </div>
     </header>
@@ -160,6 +161,74 @@
         </div>
     </section>
 
+    <section id="view-training" class="main-container hidden">
+        <div class="academy-layout">
+            <aside class="academy-sidebar panel-card">
+                <div class="card-header">
+                    <h3>Entrenamiento</h3>
+                    <span id="tr-queue-count" class="move-count">0 en repaso</span>
+                </div>
+                <div class="stats-grid training-stats-grid">
+                <div class="stat-box">
+                         <div class="streak-value-row"><span id="tr-stat-streak">0</span><span id="tr-streak-flame" class="streak-flame hidden" aria-hidden="true"></span></div>
+                         <small>Racha</small>
+                    </div>
+
+                    <div class="stat-box"><span id="tr-stat-best">0</span><small>Mejor</small></div>
+                    <div class="stat-box"><span id="tr-stat-acc">--%</span><small>Precisión</small></div>
+                </div>
+                <div class="stat-box solved-stat">
+                    <span id="tr-stat-solved">0/15</span>
+                    <small>Resueltos</small>
+                </div>
+
+                <div class="training-filters">
+                    <select id="training-level-filter" class="control-select" aria-label="Nivel de entrenamiento">
+                        <option value="progressive">Modo Progresivo (1 → 3)</option>
+                        <option value="1">Nivel 1 · Básico</option>
+                        <option value="2">Nivel 2 · Intermedio</option>
+                        <option value="3">Nivel 3 · Avanzado</option>
+                    </select>
+                    <select id="training-topic-filter" class="control-select" aria-label="Tema de entrenamiento">
+                        <option value="Todos">Todos los temas</option>
+                        <option value="Mate en 1">Mate en 1</option>
+                        <option value="Tenedores">Tenedores</option>
+                        <option value="Clavadas">Clavadas</option>
+                        <option value="Finales">Finales</option>
+                        <option value="Mate en 2">Mate en 2</option>
+                    </select>
+                </div>
+
+                <div class="training-rec-box">
+                    <p id="training-rec-text" class="rec-text">Completa al menos 3 intentos en un tema para activar recomendaciones.</p>
+                    <button id="training-practice-weak" class="btn-small full-btn hidden" type="button">Practicar tema débil</button>
+                </div>
+
+                <div class="topic-stats-box">
+                    <h4>Rendimiento por tema</h4>
+                    <div id="training-topic-stats"></div>
+                </div>
+                <button id="training-reset-btn" class="btn-small full-btn" type="button">Reiniciar entrenamiento</button>
+            </aside>
+
+            <div class="academy-main">
+                <div class="panel-card academy-info-card">
+                    <span id="training-badge" class="lesson-badge">Mate en 1 · Nivel 1</span>
+                    <h2 id="training-title">Ejercicio</h2>
+                    <p id="training-goal" class="lesson-goal"></p>
+                </div>
+                <div class="academy-board-box">
+                    <div id="training-board" class="chessboard"></div>
+                </div>
+                <div id="training-feedback" class="academy-feedback neutral">Arrastra o haz clic en la pieza para resolver el ejercicio.</div>
+                <div class="academy-actions">
+                    <button id="training-hint-btn" class="btn-reset" type="button">Pista</button>
+                    <button id="training-next-btn" class="btn-reset primary-btn" type="button">Siguiente ejercicio →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <script src="js/chess.min.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/game.js"></script>
@@ -167,6 +236,9 @@
     <script src="js/engine.js"></script>
     <script src="js/academy-lessons.js"></script>
     <script src="js/academy.js"></script>
+    <script src="js/training-puzzles.js"></script>
+    <script src="js/training.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
+
